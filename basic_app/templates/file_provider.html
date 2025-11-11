@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Find a Service Provider</h2>
+
+<select id="serviceSelect">
+  <option value="Plumber">Plumber</option>
+  <option value="Electrician">Electrician</option>
+  <option value="Carpenter">Carpenter</option>
+</select>
+<button id="findBtn">Find Nearby</button>
+
+<div id="results"></div>
+
+<script>
+document.getElementById('findBtn').addEventListener('click', function() {
+  const service = document.getElementById('serviceSelect').value;
+  if (!navigator.geolocation) {
+    alert('Geolocation not supported');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async function(position) {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const url = `/nearby-providers/?service=${service}&lat=${lat}&lon=${lon}&radius_km=10`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    renderResults(data.providers, service);
+  });
+});
+
+function renderResults(providers, serviceType) {
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+  if (!providers.length) {
+    container.innerHTML = '<p>No providers found nearby.</p>';
+    return;
+  }
+  providers.forEach(p => {
+    const card = document.createElement('div');
+    card.style.border = '1px solid #ddd';
+    card.style.padding = '10px';
+    card.style.margin = '10px 0';
+    card.innerHTML = `
+      <b>${p.name}</b> - ${p.distance_km} km away<br>
+      ${p.address ? p.address + '<br>' : ''}
+      Phone: ${p.phone || 'N/A'}<br>
+      <button data-id="${p.provider_id}" data-dist="${p.distance_km}" class="hireBtn">Hire</button>
+    `;
+    container.appendChild(card);
+  });
+
+  document.querySelectorAll('.hireBtn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const providerId = this.dataset.id;
+      const dist = this.dataset.dist;
+      const desc = prompt('Enter job details:');
+      const resp = await fetch('/hire-provider/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+          provider_id: providerId,
+          service_type: serviceType,
+          description: desc,
+          distance_km: dist
+        })
+      });
+      const data = await resp.json();
+      alert('Request sent! ID: ' + data.request_id);
+    });
+  });
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  document.cookie.split(';').forEach(cookie => {
+    const [k, v] = cookie.trim().split('=');
+    if (k === name) cookieValue = decodeURIComponent(v);
+  });
+  return cookieValue;
+}
+</script>
+{% endblock %}

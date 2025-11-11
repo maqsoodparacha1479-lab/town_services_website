@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feedback - Town Services</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1f2c54;
+      color: white;
+      padding: 2rem;
+    }
+    form {
+      max-width: 600px;
+      margin: auto;
+      background: rgba(0,0,0,0.7);
+      padding: 2rem;
+      border-radius: 12px;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      border-radius: 6px;
+      border: none;
+      background: #14233c;
+      color: #e0f7ff;
+    }
+    button {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 1rem;
+      background: #00d8ff;
+      border: none;
+      border-radius: 12px;
+      color: #011627;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .messages {
+      max-width: 600px;
+      margin: 1rem auto;
+      padding: 1rem;
+      border-radius: 8px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .messages.success {
+      background-color: #00ff8c;
+      color: #003d1a;
+    }
+    .messages.error {
+      background-color: #ff6961;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="messages {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" action="{% url 'feedback' %}">
+    {% csrf_token %}
+    <label for="name">Full Name *</label>
+    <input type="text" id="name" name="name" placeholder="Your full name" required />
+
+    <label for="email">Email Address *</label>
+    <input type="email" id="email" name="email" placeholder="you@example.com" required />
+
+    <label for="service">Service Used *</label>
+    <select id="service" name="service" required>
+      <option value="" disabled selected>Select a service</option>
+      <option value="Plumber">Plumber</option>
+      <option value="Electrician">Electrician</option>
+      <option value="Carpenter">Carpenter</option>
+      <option value="Security Guard">Security Guard</option>
+      <option value="Car Washer">Car Washer</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <label for="rating">Rating *</label>
+    <select id="rating" name="rating" required>
+      <option value="" disabled selected>Select rating</option>
+      <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+      <option value="4">⭐⭐⭐⭐ Good</option>
+      <option value="3">⭐⭐⭐ Average</option>
+      <option value="2">⭐⭐ Poor</option>
+      <option value="1">⭐ Very Poor</option>
+    </select>
+
+    <label for="comments">Comments</label>
+    <textarea id="comments" name="comments" placeholder="Write your feedback here..."></textarea>
+
+    <button type="submit">Submit Feedback</button>
+  </form>
+
+</body>
+</html>
